@@ -1,6 +1,18 @@
 import { prisma } from "@/lib/db";
 
+/**
+ * Scheduled posts become public when their time arrives. Flip the stored
+ * status as well so the admin panel shows them as Published, not Scheduled.
+ */
+export async function publishDueScheduledPosts(now: Date = new Date()) {
+  await prisma.post.updateMany({
+    where: { status: "SCHEDULED", publishedAt: { lte: now } },
+    data: { status: "PUBLISHED" },
+  });
+}
+
 export async function getAdminOverview() {
+  await publishDueScheduledPosts();
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);

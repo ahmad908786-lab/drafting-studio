@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import { PostEditor, type PostFormData } from "@/components/admin/post-editor";
 import { prisma } from "@/lib/db";
+import { publishDueScheduledPosts } from "@/lib/admin";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Edit Post" };
 
 export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  await publishDueScheduledPosts();
   const [post, categories] = await Promise.all([
     prisma.post.findUnique({
       where: { id },
