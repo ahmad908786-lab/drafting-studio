@@ -61,6 +61,7 @@ export async function SiteFooter() {
           <FooterLink href="/process">Our Process</FooterLink>
           <FooterLink href="/why-us">Why Drafting Studio</FooterLink>
           <FooterLink href="/blog">Blog</FooterLink>
+          <FooterLink href="/tools">Free Tools</FooterLink>
           <FooterLink href="/faq">FAQ</FooterLink>
           <FooterLink href="/careers">Careers</FooterLink>
           <FooterLink href="/request-quote">Request a Quote</FooterLink>

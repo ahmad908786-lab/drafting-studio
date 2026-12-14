@@ -79,6 +79,7 @@ export function MobileNav({
           </Accordion>
 
           <MLink href="/projects" onClick={close}>Projects</MLink>
+          <MLink href="/tools" onClick={close}>Tools</MLink>
 
           <MLink href="/blog" onClick={close}>Blog</MLink>
           <MLink href="/about" onClick={close}>About</MLink>
