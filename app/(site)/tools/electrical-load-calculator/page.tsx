@@ -164,8 +164,8 @@ export default function ElectricalLoadCalculatorPage() {
               Worked example: 2,000 sq ft dwelling
             </h3>
             <p className="mt-2 text-sm text-primary-foreground/80">
-              The calculator above is prefilled with this example. Change any
-              number and the result updates.
+              Enter these numbers in the calculator above to check the
+              result line by line.
             </p>
             <dl className="mt-6 space-y-3 text-sm">
               <div className="flex justify-between gap-4 border-b border-primary-foreground/20 pb-3">

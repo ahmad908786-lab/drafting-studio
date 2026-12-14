@@ -34,29 +34,29 @@ import {
 type Mode = "dwelling" | "commercial";
 
 const DWELLING_DEFAULTS = {
-  area: "2000",
-  smallAppliance: "2",
-  laundry: "1",
-  dryerVa: "5000",
-  waterHeater: "4500",
-  dishwasher: "1200",
-  disposal: "800",
-  microwave: "1500",
+  area: "",
+  smallAppliance: "",
+  laundry: "",
+  dryerVa: "",
+  waterHeater: "",
+  dishwasher: "",
+  disposal: "",
+  microwave: "",
   otherAppliance1: "",
   otherAppliance2: "",
-  heating: "8000",
-  cooling: "5000",
+  heating: "",
+  cooling: "",
 };
 
 const COMMERCIAL_DEFAULTS = {
-  area: "3000",
-  receptacles: "50",
+  area: "",
+  receptacles: "",
   fixedEquipment: "",
   kitchenVa: "",
   kitchenCount: "",
   heating: "",
-  cooling: "10100",
-  largestMotor: "3500",
+  cooling: "",
+  largestMotor: "",
   otherMotors: "",
   showWindow: "",
 };
@@ -79,6 +79,7 @@ function NumberField({
   onChange,
   hint,
   min,
+  placeholder,
 }: {
   id: string;
   label: string;
@@ -86,6 +87,7 @@ function NumberField({
   onChange: (value: string) => void;
   hint?: string;
   min?: string;
+  placeholder?: string;
 }) {
   return (
     <div className="space-y-1.5">
@@ -95,6 +97,7 @@ function NumberField({
         type="number"
         inputMode="decimal"
         min={min ?? "0"}
+        placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
@@ -207,15 +210,29 @@ function ResultsPanel({ result }: { result: LoadResult }) {
   );
 }
 
+function EmptyResult() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Result</CardTitle>
+        <CardDescription>
+          Enter the floor area and your loads on the left. The demand load,
+          service current and recommended service size will appear here.
+        </CardDescription>
+      </CardHeader>
+    </Card>
+  );
+}
+
 export function ElectricalLoadCalculator() {
   const [mode, setMode] = useState<Mode>("dwelling");
   const [dwelling, setDwelling] = useState(DWELLING_DEFAULTS);
-  const [hasRange, setHasRange] = useState(true);
-  const [hasDryer, setHasDryer] = useState(true);
+  const [hasRange, setHasRange] = useState(false);
+  const [hasDryer, setHasDryer] = useState(false);
   const [commercial, setCommercial] = useState(COMMERCIAL_DEFAULTS);
   const [occupancy, setOccupancy] = useState<CommercialOccupancy>("office");
   const [voltage, setVoltage] = useState<CommercialVoltage>("208-3ph");
-  const [hasSign, setHasSign] = useState(true);
+  const [hasSign, setHasSign] = useState(false);
 
   const setDwellingField = (field: keyof typeof DWELLING_DEFAULTS) => (value: string) =>
     setDwelling((current) => ({ ...current, [field]: value }));
@@ -267,13 +284,13 @@ export function ElectricalLoadCalculator() {
   const resetCurrentMode = () => {
     if (mode === "dwelling") {
       setDwelling(DWELLING_DEFAULTS);
-      setHasRange(true);
-      setHasDryer(true);
+      setHasRange(false);
+      setHasDryer(false);
     } else {
       setCommercial(COMMERCIAL_DEFAULTS);
       setOccupancy("office");
       setVoltage("208-3ph");
-      setHasSign(true);
+      setHasSign(false);
     }
   };
 
@@ -289,7 +306,7 @@ export function ElectricalLoadCalculator() {
           <TabsTrigger value="commercial">Small commercial</TabsTrigger>
         </TabsList>
         <Button variant="outline" size="sm" onClick={resetCurrentMode}>
-          Reset to the worked example
+          Clear all fields
         </Button>
       </div>
 
@@ -299,8 +316,8 @@ export function ElectricalLoadCalculator() {
             <CardHeader>
               <CardTitle>Dwelling inputs</CardTitle>
               <CardDescription>
-                NEC 2023 standard method, 120/240 V single-phase. Prefilled
-                with the worked example below.
+                NEC 2023 standard method, 120/240 V single-phase. Enter
+                your own numbers.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -308,6 +325,7 @@ export function ElectricalLoadCalculator() {
                 id="dwelling-area"
                 label="Floor area (sq ft)"
                 value={dwelling.area}
+                placeholder="e.g. 2,000"
                 onChange={setDwellingField("area")}
                 hint="Outside dimensions, living area only. 3 VA per sq ft (220.41)."
               />
@@ -316,6 +334,7 @@ export function ElectricalLoadCalculator() {
                   id="dwelling-small-appliance"
                   label="Small-appliance circuits"
                   value={dwelling.smallAppliance}
+                  placeholder="e.g. 2"
                   onChange={setDwellingField("smallAppliance")}
                   hint="1,500 VA each, min 2."
                 />
@@ -323,6 +342,7 @@ export function ElectricalLoadCalculator() {
                   id="dwelling-laundry"
                   label="Laundry circuits"
                   value={dwelling.laundry}
+                  placeholder="e.g. 1"
                   onChange={setDwellingField("laundry")}
                   hint="1,500 VA each, min 1."
                 />
@@ -351,6 +371,7 @@ export function ElectricalLoadCalculator() {
                     id="dwelling-dryer-va"
                     label="Dryer nameplate (VA)"
                     value={dwelling.dryerVa}
+                    placeholder="e.g. 5,000"
                     onChange={setDwellingField("dryerVa")}
                     hint="Larger of nameplate or 5,000 VA (220.54)."
                   />
@@ -363,36 +384,42 @@ export function ElectricalLoadCalculator() {
                     id="dwelling-water-heater"
                     label="Water heater"
                     value={dwelling.waterHeater}
+                    placeholder="e.g. 4,500"
                     onChange={setDwellingField("waterHeater")}
                   />
                   <NumberField
                     id="dwelling-dishwasher"
                     label="Dishwasher"
                     value={dwelling.dishwasher}
+                    placeholder="e.g. 1,200"
                     onChange={setDwellingField("dishwasher")}
                   />
                   <NumberField
                     id="dwelling-disposal"
                     label="Garbage disposal"
                     value={dwelling.disposal}
+                    placeholder="e.g. 800"
                     onChange={setDwellingField("disposal")}
                   />
                   <NumberField
                     id="dwelling-microwave"
                     label="Microwave"
                     value={dwelling.microwave}
+                    placeholder="e.g. 1,500"
                     onChange={setDwellingField("microwave")}
                   />
                   <NumberField
                     id="dwelling-other-1"
                     label="Other appliance 1"
                     value={dwelling.otherAppliance1}
+                    placeholder="e.g. 1,000"
                     onChange={setDwellingField("otherAppliance1")}
                   />
                   <NumberField
                     id="dwelling-other-2"
                     label="Other appliance 2"
                     value={dwelling.otherAppliance2}
+                    placeholder="e.g. 1,000"
                     onChange={setDwellingField("otherAppliance2")}
                   />
                 </div>
@@ -406,12 +433,14 @@ export function ElectricalLoadCalculator() {
                   id="dwelling-heating"
                   label="Heating load (VA)"
                   value={dwelling.heating}
+                  placeholder="e.g. 8,000"
                   onChange={setDwellingField("heating")}
                 />
                 <NumberField
                   id="dwelling-cooling"
                   label="Cooling load (VA)"
                   value={dwelling.cooling}
+                  placeholder="e.g. 5,000"
                   onChange={setDwellingField("cooling")}
                 />
               </div>
@@ -421,7 +450,11 @@ export function ElectricalLoadCalculator() {
             </CardContent>
           </Card>
           <div className="lg:col-span-3">
-            <ResultsPanel result={dwellingResult} />
+            {toNumber(dwelling.area) > 0 ? (
+              <ResultsPanel result={dwellingResult} />
+            ) : (
+              <EmptyResult />
+            )}
           </div>
         </div>
       </TabsContent>
@@ -433,8 +466,7 @@ export function ElectricalLoadCalculator() {
               <CardTitle>Small commercial inputs</CardTitle>
               <CardDescription>
                 NEC 2023 standard method for one occupancy, up to a 600 A
-                service. Prefilled with the office example from our NEC 220
-                guide.
+                service. Enter your own numbers.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -465,6 +497,7 @@ export function ElectricalLoadCalculator() {
                 id="commercial-area"
                 label="Floor area (sq ft)"
                 value={commercial.area}
+                placeholder="e.g. 3,000"
                 onChange={setCommercialField("area")}
                 hint="Outside dimensions."
               />
@@ -472,6 +505,7 @@ export function ElectricalLoadCalculator() {
                 id="commercial-receptacles"
                 label="General-use receptacle outlets"
                 value={commercial.receptacles}
+                placeholder="e.g. 50"
                 onChange={setCommercialField("receptacles")}
                 hint="180 VA each (220.14(I)). Offices take the larger of this or 1 VA per sq ft."
               />
@@ -479,6 +513,7 @@ export function ElectricalLoadCalculator() {
                 id="commercial-fixed"
                 label="Fixed equipment (VA total)"
                 value={commercial.fixedEquipment}
+                placeholder="e.g. 2,000"
                 onChange={setCommercialField("fixedEquipment")}
                 hint="Water heater, IT loads and similar, nameplate VA."
               />
@@ -488,12 +523,14 @@ export function ElectricalLoadCalculator() {
                     id="commercial-kitchen-va"
                     label="Kitchen equipment (VA total)"
                     value={commercial.kitchenVa}
+                    placeholder="e.g. 15,000"
                     onChange={setCommercialField("kitchenVa")}
                   />
                   <NumberField
                     id="commercial-kitchen-count"
                     label="Kitchen equipment pieces"
                     value={commercial.kitchenCount}
+                    placeholder="e.g. 6"
                     onChange={setCommercialField("kitchenCount")}
                     hint="Table 220.56 demand by count."
                   />
@@ -504,12 +541,14 @@ export function ElectricalLoadCalculator() {
                   id="commercial-heating"
                   label="Heating load (VA)"
                   value={commercial.heating}
+                  placeholder="e.g. 10,000"
                   onChange={setCommercialField("heating")}
                 />
                 <NumberField
                   id="commercial-cooling"
                   label="Cooling load (VA)"
                   value={commercial.cooling}
+                  placeholder="e.g. 10,100"
                   onChange={setCommercialField("cooling")}
                 />
               </div>
@@ -521,6 +560,7 @@ export function ElectricalLoadCalculator() {
                   id="commercial-largest-motor"
                   label="Largest motor (VA)"
                   value={commercial.largestMotor}
+                  placeholder="e.g. 3,500"
                   onChange={setCommercialField("largestMotor")}
                   hint="Takes a 25% adder (430.24)."
                 />
@@ -528,6 +568,7 @@ export function ElectricalLoadCalculator() {
                   id="commercial-other-motors"
                   label="Other motors (VA total)"
                   value={commercial.otherMotors}
+                  placeholder="e.g. 2,000"
                   onChange={setCommercialField("otherMotors")}
                 />
               </div>
@@ -545,6 +586,7 @@ export function ElectricalLoadCalculator() {
                 id="commercial-show-window"
                 label="Show window (linear ft)"
                 value={commercial.showWindow}
+                placeholder="e.g. 20"
                 onChange={setCommercialField("showWindow")}
                 hint="200 VA per linear ft, continuous at 125% (220.14(G))."
               />
@@ -566,7 +608,11 @@ export function ElectricalLoadCalculator() {
             </CardContent>
           </Card>
           <div className="lg:col-span-3">
-            <ResultsPanel result={commercialResult} />
+            {toNumber(commercial.area) > 0 ? (
+              <ResultsPanel result={commercialResult} />
+            ) : (
+              <EmptyResult />
+            )}
           </div>
         </div>
       </TabsContent>
